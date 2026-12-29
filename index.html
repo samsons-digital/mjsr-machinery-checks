@@ -633,6 +633,8 @@
     .dash-machine-tabs { flex-wrap: wrap; }
     .nav-tabs { overflow-x: auto; }
   }
+  .set-hours-row input { min-width: 0; }
+  .hours-editor-card { min-width: 0; }
 </style>
 </head>
 <body>
@@ -648,8 +650,7 @@
   </div>
   <div class="header-right">
     <div class="header-date" id="hdrDate"></div>
-    <div class="tech-badge" id="techBadge">🔧 SNR TECH</div>
-    <button class="tech-login-btn" id="techLoginBtn" onclick="openTechModal()">🔧 SNR TECH</button>
+    <button class="tech-login-btn" id="techLoginBtn" style="display:none" onclick="openTechModal()">🔧 Machine hours</button>
   </div>
 </div>
 
@@ -694,7 +695,7 @@
     </div>
     <div class="hours-divider"></div>
     <div style="font-size:11px;color:var(--muted);">
-      Update engine hours via<br><strong style="color:var(--tech-color);">SNR TECH</strong> in the header.
+      A manager updates the engine hours.
     </div>
   </div>
 
@@ -794,7 +795,7 @@
 <div class="tab-content" id="tab-maintenance">
 <div class="main">
   <div class="page-title">Maintenance Schedule</div>
-  <div class="page-sub">Interval-based service tracking. Log completed work to update records. Edit schedule via SNR TECH login.</div>
+  <div class="page-sub">Interval-based service tracking. Log completed work to update records.</div>
   <div class="maint-grid">
     <div class="maint-card">
       <div class="maint-card-header"><span style="color:var(--fl-color);">■</span> Front Loader — FL-01</div>
@@ -832,48 +833,13 @@
 <div class="modal-overlay" id="techModal">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">🔧 SNR Tech Access</div>
+      <div class="modal-title">🔧 Machine hours</div>
       <button class="modal-close" onclick="closeTechModal()">✕</button>
     </div>
     <div class="modal-body">
 
-      <!-- LOGIN SCREEN -->
-      <div class="login-screen" id="loginScreen">
-        <div class="login-form">
-          <div class="login-icon">🔐</div>
-          <h3>Senior Technician Login</h3>
-          <p>Enter your 4-digit PIN to access machine hours and schedule editor.</p>
-          <div class="pin-display">
-            <div class="pin-dot" id="pd0"></div>
-            <div class="pin-dot" id="pd1"></div>
-            <div class="pin-dot" id="pd2"></div>
-            <div class="pin-dot" id="pd3"></div>
-          </div>
-          <div class="pin-pad">
-            <button class="pin-key" onclick="pinKey('1')">1</button>
-            <button class="pin-key" onclick="pinKey('2')">2</button>
-            <button class="pin-key" onclick="pinKey('3')">3</button>
-            <button class="pin-key" onclick="pinKey('4')">4</button>
-            <button class="pin-key" onclick="pinKey('5')">5</button>
-            <button class="pin-key" onclick="pinKey('6')">6</button>
-            <button class="pin-key" onclick="pinKey('7')">7</button>
-            <button class="pin-key" onclick="pinKey('8')">8</button>
-            <button class="pin-key" onclick="pinKey('9')">9</button>
-            <button class="pin-key del" onclick="pinKey('del')">⌫</button>
-            <button class="pin-key" onclick="pinKey('0')">0</button>
-            <button class="pin-key del" onclick="pinKey('clr')">CLR</button>
-          </div>
-          <div class="pin-error" id="pinError"></div>
-        </div>
-      </div>
-
       <!-- TECH PANEL -->
-      <div class="tech-panel" id="techPanel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <div style="font-size:12px;color:var(--tech-color);font-weight:600;">✅ SNR Tech Access Granted</div>
-          <button class="log-btn" onclick="techLogout()" style="border-color:var(--danger);color:var(--danger);">Logout</button>
-        </div>
-
+      <div class="tech-panel" id="techPanel" style="display:block">
         <div class="tech-tabs">
           <div class="tech-tab active" onclick="switchTechTab('hours',this)">Machine Hours</div>
           <div class="tech-tab" onclick="switchTechTab('schedule',this)">Edit Schedule</div>
@@ -883,12 +849,6 @@
         <div class="tech-tab-content active" id="tt-hours">
           <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Set the current hour meter reading for each machine. This drives all maintenance due calculations on the Dashboard.</p>
 
-          <!-- DEBUG TEST BUTTON -->
-          <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:12px;margin-bottom:16px;">
-            <div style="font-size:12px;font-weight:600;color:#856404;margin-bottom:8px;">Connection Test</div>
-            <button onclick="testConnection()" style="padding:8px 16px;background:#856404;color:#fff;border:none;border-radius:4px;font-size:12px;cursor:pointer;font-weight:600;">Test Script Connection</button>
-            <div id="testResult" style="font-size:11px;margin-top:8px;color:#856404;"></div>
-          </div>
           <div class="hours-editor">
             <div class="hours-editor-card">
               <h4 class="h4-fl">🚜 Front Loader — FL-01</h4>
@@ -913,14 +873,14 @@
 
         <!-- SCHEDULE EDITOR -->
         <div class="tech-tab-content" id="tt-schedule">
-          <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Edit maintenance task names, intervals (in engine hours), and last-completed hours. Changes take effect immediately on the Dashboard.</p>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Edit maintenance task names, intervals (in engine hours), and last-completed hours. <b>Only for a try on this screen: changes are not saved and are gone when the page is closed.</b></p>
           <div class="sched-machine-tabs">
             <div class="smt active" id="smt-FL" onclick="switchSchedMachine('FL',this)">FL-01 Front Loader</div>
             <div class="smt" id="smt-TB" onclick="switchSchedMachine('TB',this)">TB-01 Tractor/Blower</div>
           </div>
           <div id="schedEditorArea"></div>
           <button class="add-row-btn" onclick="addSchedRow()">+ Add Task</button><br>
-          <button class="save-sched-btn" onclick="saveSchedule()">Save Schedule Changes</button>
+          <button class="save-sched-btn" onclick="saveSchedule()">Show on this screen</button>
         </div>
 
       </div><!-- /techPanel -->
@@ -931,21 +891,20 @@
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
+<script src="/mjsr-staff-login/signin.js"></script>
 <script>
 /* ════════════════════════════════════════════════
    CONFIG
 ════════════════════════════════════════════════ */
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwArr5zIM6sY_zG98XZZvzTOFkvlUq71738qoDk_v8HQufUoCSGe8xV7v5edJHqJN5nDQ/exec';
-const TECH_PIN   = '1234';
 
 /* ════════════════════════════════════════════════
    STATE
 ════════════════════════════════════════════════ */
-let techUnlocked = false;
+let me = { name:'', level:'staff' }, sending = false, sendId = '';
 let currentMachine = null;
 let dashMachine = 'FL';
 let schedMachine = 'FL';
-let pinBuffer = '';
 
 // Machine hours state
 let machineHours = {
@@ -997,19 +956,36 @@ let maintData = {
   ],
 };
 
+const esc = v => String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Sends one entry. Answers what the script saved, or shows the reason and answers null.
+async function send(payload) {
+  if(sending) return null;
+  sending = true;
+  sendId = sendId || Date.now()+'-'+Math.random().toString(36).slice(2);   // same number when the same form is sent again
+  showToast('Sending, please wait...','success');
+  try {
+    const r = await Staff.post(SCRIPT_URL,{...payload, sendId});
+    if(r.status!=='ok') throw new Error(r.message||'Not saved. Please try again.');
+    sendId = ''; return r;
+  } catch(e) {
+    showToast(/^(Not saved|Please|Only)/.test(e.message)?e.message:'No connection. Not saved. Please try again.','error'); return null;
+  } finally { sending = false; }
+}
+
 /* ════════════════════════════════════════════════
    DATE/TIME
 ════════════════════════════════════════════════ */
-(function(){
+function setNow(){
   const now = new Date();
   document.getElementById('hdrDate').innerHTML =
     now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}) +
     '<br>' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   const d = document.getElementById('fDate');
   const t = document.getElementById('fTime');
-  if(d) d.value = now.toISOString().slice(0,10);
+  if(d) d.value = now.toLocaleDateString('en-CA');
   if(t) t.value = now.toTimeString().slice(0,5);
-})();
+}
+setNow();
 
 /* ════════════════════════════════════════════════
    TAB SWITCHING
@@ -1102,14 +1078,14 @@ function buildDashboard() {
   // priority table (due + warn only)
   const priorityItems = data.map((item,i)=>({item, s:statuses[i]})).filter(r=>r.s.status!=='ok');
   document.getElementById('dashTableBody').innerHTML = hrs === null
-    ? `<tr><td colspan="6" style="text-align:center;color:var(--muted2);padding:24px;">⚠ No hours set for this machine. Log in as SNR Tech to set current hours.</td></tr>`
+    ? `<tr><td colspan="6" style="text-align:center;color:var(--muted2);padding:24px;">⚠ No hours set for this machine. A manager must set the current hours.</td></tr>`
     : priorityItems.length === 0
       ? `<tr><td colspan="6" style="text-align:center;color:var(--ok);padding:24px;">✅ All tasks on track at current hours.</td></tr>`
       : priorityItems.map(r=>renderDashRow(r.item, r.s)).join('');
 
   // all items table
   document.getElementById('dashAllBody').innerHTML = hrs === null
-    ? `<tr><td colspan="6" style="text-align:center;color:var(--muted2);padding:24px;">Set machine hours via SNR Tech login to see status.</td></tr>`
+    ? `<tr><td colspan="6" style="text-align:center;color:var(--muted2);padding:24px;">A manager must set the machine hours first.</td></tr>`
     : data.map((item,i)=>renderDashRow(item,statuses[i])).join('');
 }
 
@@ -1342,7 +1318,6 @@ function buildSubmitBlock() {
   return `<div class="submit-section" id="submitSection">
     <h3>✅ All Items Complete — Submit Check</h3>
     <div class="submit-grid">
-      <div class="field-group"><label>Operator Signature (type full name)</label><input type="text" id="sigOperator" placeholder="Full name as signature"></div>
       <div class="field-group"><label>Supervisor Notified of Issues?</label>
         <select id="sigSupervisor"><option value="">-- Select --</option><option>Yes — verbal sign-off obtained</option><option>No issues to report</option><option>Supervisor unavailable — noted in log</option></select>
       </div>
@@ -1352,14 +1327,16 @@ function buildSubmitBlock() {
       <label>General Notes / Additional Observations</label>
       <textarea id="sigNotes" rows="2" style="width:100%;background:#fff;border:1px solid var(--border2);color:var(--text);padding:8px 11px;border-radius:5px;font-family:'Barlow',sans-serif;font-size:13px;" placeholder="Any observations not captured in the checklist above..."></textarea>
     </div>
-    <button class="submit-btn" onclick="submitCheck()">SUBMIT PRE-USE CHECK TO GOOGLE SHEETS</button>
+    <button class="submit-btn" onclick="submitCheck()">SEND THIS CHECK</button>
   </div>`;
 }
 
 function toggleSection(id) { document.getElementById('sec-'+id).classList.toggle('collapsed'); }
 
 function selectMachine(m) {
-  currentMachine = m;
+  currentMachine = m; sendId = '';
+  setNow();   // the page may be open since yesterday
+  const op = document.getElementById('fOperator'); if(!op.value) op.value = me.name;
   document.getElementById('card-FL').classList.toggle('selected', m==='FL');
   document.getElementById('card-TB').classList.toggle('selected', m==='TB');
   document.getElementById('machineNote').classList.remove('show');
@@ -1371,10 +1348,10 @@ function selectMachine(m) {
 /* ════════════════════════════════════════════════
    SUBMIT DAILY CHECK
 ════════════════════════════════════════════════ */
-function submitCheck() {
+async function submitCheck() {
+  if(sending) return;
   const operator = document.getElementById('fOperator').value.trim();
-  const sig      = (document.getElementById('sigOperator')||{}).value?.trim();
-  if(!operator||!sig){ showToast('Please enter operator name and signature.','error'); return; }
+  if(!operator){ showToast('Please enter the operator name.','error'); return; }
   if(!currentMachine){ showToast('Please select a machine first.','error'); return; }
   const allSections = [...SECTIONS_COMMON,...(currentMachine==='FL'?SECTIONS_FL:SECTIONS_TB),...SECTIONS_SIGNOFF];
   const issues = [];
@@ -1399,6 +1376,9 @@ function submitCheck() {
     notes: (document.getElementById('sigNotes')||{}).value||'',
     raw_responses: JSON.stringify(allItems),
   };
+  const saved = await send(payload);
+  if(!saved) return;              // the form stays, nothing is lost
+  if(saved.operator) payload.operator = saved.operator;
   addToLog(payload);
 
   // Record last check state for dashboard
@@ -1410,13 +1390,20 @@ function submitCheck() {
     result:     payload.fail > 0 ? 'issues' : 'clear',
     issueCount: payload.fail,
   };
-  if(SCRIPT_URL!=='YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
-    fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)})
-    .then(()=>showToast('✅ Check submitted to Google Sheets!','success'))
-    .catch(()=>showToast('⚠ Submission failed.','error'));
-  } else {
-    showToast('✅ Logged locally (Script URL not yet configured).','success');
-  }
+  closeCheck();
+  showToast('✅ Check saved: '+(machineKey==='FL'?'Front Loader':'Tractor')+'.','success');
+}
+
+// An empty page after sending, so the same check is not sent twice
+function closeCheck() {
+  currentMachine = null; allItems = {};
+  ['card-FL','card-TB'].forEach(i=>document.getElementById(i).classList.remove('selected'));
+  ['formMeta','summaryBanner'].forEach(i=>document.getElementById(i).style.display='none');
+  ['fShift','fWeather','fTemp'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('fOperator').value = me.name;
+  document.getElementById('checklistArea').innerHTML = '';
+  document.getElementById('machineNote').classList.add('show');
+  window.scrollTo(0,0);
 }
 
 /* ════════════════════════════════════════════════
@@ -1484,7 +1471,7 @@ function buildMaintenanceTab() {
   document.getElementById('summerChecks').innerHTML = SUMMER_CHECKS.map(c => {
     const logged = summerCheckLog[c.label];
     const doneBadge = logged
-      ? `<span style="font-size:11px;color:var(--ok);font-weight:600;">✅ ${logged.date} — ${logged.operator}</span>`
+      ? `<span style="font-size:11px;color:var(--ok);font-weight:600;">✅ ${logged.date} — ${esc(logged.operator)}</span>`
       : `<span style="font-size:11px;color:var(--muted2);">Not yet completed</span>`;
     return `
     <div class="maint-item">
@@ -1501,12 +1488,16 @@ function buildMaintenanceTab() {
   }).join('');
 }
 
-function logMaint(unit, task) {
-  const op    = prompt(`Log: ${task}\n\nTechnician name:`);
+async function logMaint(unit, task) {
+  if(sending) return;
+  const op    = prompt(`Log: ${task}\n\nTechnician name:`, me.name);
   if(!op) return;
   const hrs   = prompt('Hour meter reading at time of service:') || '';
   const notes = prompt('Notes / parts used / supplier:') || '';
   const today = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+  const payload = { timestamp:new Date().toISOString(), type:'MAINTENANCE', machine:unit, task, operator:op, hours:hrs, notes };
+  sendId = ''; if(!await send(payload)) return;
 
   // Update lastDoneHrs and lastDoneDate in maintData
   ['FL','TB'].forEach(machKey => {
@@ -1520,32 +1511,22 @@ function logMaint(unit, task) {
     }
   });
 
-  const payload = { timestamp:new Date().toISOString(), type:'MAINTENANCE', machine:unit, task, operator:op, hours:hrs, notes };
-  if(SCRIPT_URL!=='YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
-    fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)})
-    .then(()=>{ buildMaintenanceTab(); buildDashboard(); showToast('✅ Maintenance logged.','success'); })
-    .catch(()=>showToast('⚠ Log failed.','error'));
-  } else {
-    buildMaintenanceTab(); buildDashboard();
-    showToast(`✅ ${task} logged for ${unit}.`,'success');
-  }
+  buildMaintenanceTab(); buildDashboard();
+  showToast('✅ Maintenance logged.','success');
 }
 
-function logSummer(task) {
-  const op = prompt(`Log summer inspection complete:\n${task}\n\nTechnician name:`);
+async function logSummer(task) {
+  if(sending) return;
+  const op = prompt(`Log summer inspection complete:\n${task}\n\nTechnician name:`, me.name);
   if(!op) return;
   const notes = prompt('Notes / observations:') || '';
   const today = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  summerCheckLog[task] = { date: today, operator: op };
   const payload = { timestamp:new Date().toISOString(), type:'MAINTENANCE', machine:'BOTH', task:'[SUMMER] '+task, operator:op, hours:'', notes };
-  if(SCRIPT_URL!=='YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
-    fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)})
-    .then(()=>{ buildMaintenanceTab(); showToast('✅ Summer inspection logged.','success'); })
-    .catch(()=>showToast('⚠ Log failed.','error'));
-  } else {
-    buildMaintenanceTab();
-    showToast(`✅ Summer: ${task} logged.`,'success');
-  }
+  sendId = ''; const saved = await send(payload);
+  if(!saved) return;
+  summerCheckLog[task] = { date: today, operator: saved.operator||op };
+  buildMaintenanceTab();
+  showToast('✅ Summer inspection logged.','success');
 }
 
 /* ════════════════════════════════════════════════
@@ -1559,7 +1540,7 @@ function addToLog(p) {
     <tr>
       <td>${new Date(r.timestamp).toLocaleString('en-GB')}</td>
       <td><span class="badge-${r.machine.includes('Front')?'fl':'tb'}">${r.machine.includes('Front')?'FL-01':'TB-01'}</span></td>
-      <td>${r.operator}</td>
+      <td>${esc(r.operator)}</td>
       <td><span class="${r.fail>0?'badge-fail':'badge-pass'}">${r.fail>0?'ISSUES':'PASS'}</span></td>
       <td style="color:${r.fail>0?'var(--danger)':'var(--muted2)'};">${r.fail>0?r.fail+' issue(s)':'–'}</td>
       <td>${Math.round(r.pass/(r.total_items||1)*100)}%</td>
@@ -1572,53 +1553,10 @@ function clearLog() { sessionLog=[]; document.getElementById('logBody').innerHTM
 ════════════════════════════════════════════════ */
 function openTechModal() {
   document.getElementById('techModal').classList.add('open');
-  if(techUnlocked) showTechPanel();
-  else showLoginScreen();
-}
-function closeTechModal() { document.getElementById('techModal').classList.remove('open'); }
-
-function showLoginScreen() {
-  document.getElementById('loginScreen').style.display='block';
-  document.getElementById('techPanel').style.display='none';
-  pinBuffer = ''; updatePinDisplay();
-}
-function showTechPanel() {
-  document.getElementById('loginScreen').style.display='none';
-  document.getElementById('techPanel').style.display='block';
   refreshHoursDisplay();
   renderSchedEditor();
 }
-
-// PIN
-function pinKey(k) {
-  if(k==='del')      { pinBuffer = pinBuffer.slice(0,-1); }
-  else if(k==='clr') { pinBuffer = ''; }
-  else if(pinBuffer.length < 4) { pinBuffer += k; }
-  updatePinDisplay();
-  if(pinBuffer.length===4) {
-    if(pinBuffer===TECH_PIN) {
-      techUnlocked=true;
-      setTimeout(showTechPanel,200);
-      document.getElementById('techBadge').style.display='block';
-      document.getElementById('techLoginBtn').style.display='none';
-    } else {
-      document.getElementById('pinError').textContent='Incorrect PIN. Try again.';
-      setTimeout(()=>{ pinBuffer=''; updatePinDisplay(); document.getElementById('pinError').textContent=''; },900);
-    }
-  }
-}
-function updatePinDisplay() {
-  for(let i=0;i<4;i++) {
-    document.getElementById('pd'+i).classList.toggle('filled', i<pinBuffer.length);
-  }
-}
-function techLogout() {
-  techUnlocked=false;
-  pinBuffer='';
-  document.getElementById('techBadge').style.display='none';
-  document.getElementById('techLoginBtn').style.display='flex';
-  closeTechModal();
-}
+function closeTechModal() { document.getElementById('techModal').classList.remove('open'); }
 
 function switchTechTab(tab, el) {
   document.querySelectorAll('.tech-tab').forEach(t=>t.classList.remove('active'));
@@ -1628,95 +1566,22 @@ function switchTechTab(tab, el) {
 }
 
 /* HOURS EDITOR */
-/* ════════════════════════════════════════════════
-   CONNECTION TEST
-════════════════════════════════════════════════ */
-function testConnection() {
-  const el = document.getElementById('testResult');
-  el.textContent = 'Testing...';
-
-  // Test 1: GET request
-  fetch(SCRIPT_URL)
-    .then(r => r.text())
-    .then(txt => {
-      el.innerHTML = '<strong>GET response:</strong> ' + txt.substring(0, 200);
-
-      // Test 2: POST SET_HOURS
-      const payload = {
-        type:      'SET_HOURS',
-        machine:   'FL-01',
-        hours:     999,
-        updatedAt: 'TEST',
-        setBy:     'Connection Test',
-      };
-      return fetch(SCRIPT_URL, {
-        method:  'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body:    JSON.stringify(payload),
-      });
-    })
-    .then(r => r.text())
-    .then(txt => {
-      el.innerHTML += '<br><strong>POST response:</strong> ' + txt.substring(0, 200);
-      el.style.color = '#1e8a4a';
-    })
-    .catch(err => {
-      el.innerHTML = '<strong>ERROR:</strong> ' + err.message;
-      el.style.color = '#c0392b';
-    });
-}
-
-function setHours(machine) {
+async function setHours(machine) {
+  if(sending) return;
   const idMap = { FL: 'newFlHours', TB: 'newTbHours' };
   const input = document.getElementById(idMap[machine]);
   const val   = parseFloat(input.value);
-  if(isNaN(val)||val<0){ showToast('Please enter a valid hour reading.','error'); return; }
+  if(!(val>0)){ showToast('Please enter a valid hour reading.','error'); return; }
 
   const updatedAt = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 
-  machineHours[machine] = {
-    hours: val,
-    updatedAt: updatedAt,
-    setBy: 'SNR Tech',
-  };
+  sendId = '';
+  if(!await send({ type:'SET_HOURS', machine:machine+'-01', hours:val, updatedAt })) return;
+  machineHours[machine] = { hours: val, updatedAt, setBy: me.name };
   input.value='';
   refreshHoursDisplay();
   buildDashboard();
-
-  // POST to Google Sheet
-  const payload = {
-    type:      'SET_HOURS',
-    machine:   machine + '-01',
-    hours:     val,
-    updatedAt: updatedAt,
-    setBy:     'SNR Tech',
-  };
-  fetch(SCRIPT_URL, {
-    method:  'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body:    JSON.stringify(payload),
-  })
-  .then(r => r.text())
-  .then(txt => {
-    console.log('SET_HOURS response:', txt);
-    try {
-      const json = JSON.parse(txt);
-      if(json.status === 'ok') {
-        showToast('Hours saved to Google Sheets.', 'success');
-      } else {
-        showToast('Script error: ' + (json.message || txt), 'error');
-        alert('SET_HOURS script error:\n' + (json.message || txt));
-      }
-    } catch(e) {
-      showToast('Unexpected response — check console.', 'error');
-      alert('SET_HOURS unexpected response:\n' + txt);
-    }
-  })
-  .catch(err => {
-    console.error('SET_HOURS fetch failed:', err);
-    showToast('Fetch failed: ' + err.message, 'error');
-    alert('SET_HOURS fetch failed:\n' + err.message);
-  });
+  showToast('✅ Hours saved.','success');
 }
 
 function refreshHoursDisplay() {
@@ -1756,10 +1621,10 @@ function renderSchedEditor() {
     </tr></thead>
     <tbody>
       ${data.map((row,i)=>`<tr>
-        <td><input type="text" value="${row.label}" id="se_label_${i}"></td>
+        <td><input type="text" value="${esc(row.label)}" id="se_label_${i}"></td>
         <td><input type="number" value="${row.hrsInterval}" id="se_int_${i}" min="1"></td>
         <td><input type="number" value="${row.lastDoneHrs}" id="se_last_${i}" min="0"></td>
-        <td><input type="text"  value="${row.calInterval||''}" id="se_cal_${i}" placeholder="e.g. annually"></td>
+        <td><input type="text"  value="${esc(row.calInterval)}" id="se_cal_${i}" placeholder="e.g. annually"></td>
         <td><button class="del-row-btn" onclick="delSchedRow(${i})">✕</button></td>
       </tr>`).join('')}
     </tbody>
@@ -1792,7 +1657,7 @@ function saveSchedule() {
   });
   buildDashboard();
   buildMaintenanceTab();
-  showToast('✅ Schedule saved. Dashboard updated.','success');
+  showToast('Shown on this screen only. Not saved.','success');
 }
 
 /* ════════════════════════════════════════════════
@@ -1809,10 +1674,9 @@ function showToast(msg, type='success') {
 ════════════════════════════════════════════════ */
 function loadFromSheet() {
   const logBody = document.getElementById('logBody');
-  logBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted2);padding:28px;">⏳ Loading history from Google Sheets...</td></tr>';
+  logBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted2);padding:28px;">⏳ Loading history...</td></tr>';
 
-  fetch(SCRIPT_URL)
-    .then(r => r.json())
+  Staff.post(SCRIPT_URL,{type:'LOAD'})
     .then(data => {
       if (data.status !== 'ok') throw new Error(data.message || 'Unknown error');
 
@@ -1863,7 +1727,7 @@ function loadFromSheet() {
             }
             return;
           }
-          const machKey = row.machine.includes('Front') ? 'FL'
+          const machKey = /Front|FL-01/.test(row.machine) ? 'FL'
                         : row.machine === 'BOTH'        ? null
                         : 'TB';
           const targets = machKey ? [machKey] : ['FL','TB'];
@@ -1892,9 +1756,9 @@ function loadFromSheet() {
           const pct    = total > 0 ? Math.round(pass / total * 100) : 100;
           const ts     = r.timestamp ? new Date(r.timestamp).toLocaleString('en-GB') : r.date + ' ' + r.time;
           return `<tr>
-            <td>${ts}</td>
+            <td>${esc(ts)}</td>
             <td><span class="badge-${isFl?'fl':'tb'}">${isFl?'FL-01':'TB-01'}</span></td>
-            <td>${r.operator}</td>
+            <td>${esc(r.operator)}</td>
             <td><span class="${fail>0?'badge-fail':'badge-pass'}">${fail>0?'ISSUES':'PASS'}</span></td>
             <td style="color:${fail>0?'var(--danger)':'var(--muted2)'};">${fail>0?fail+' issue(s)':'–'}</td>
             <td>${pct}%</td>
@@ -1907,10 +1771,11 @@ function loadFromSheet() {
       // ── 5. Rebuild UI with hydrated data ──
       buildMaintenanceTab();
       refreshHoursDisplay();
+      buildDashboard();
 
     })
     .catch(err => {
-      logBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--danger);padding:28px;">⚠ Could not load history: ${err.message}</td></tr>`;
+      logBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--danger);padding:28px;">⚠ Could not load history: ${esc(err.message)}</td></tr>`;
       console.error('Load error:', err);
     });
 }
@@ -1919,7 +1784,12 @@ function loadFromSheet() {
    INIT
 ════════════════════════════════════════════════ */
 buildMaintenanceTab();
-loadFromSheet();
+Staff.ready('mjsr-machinery-checks').then(m=>{
+  me = m;
+  const op = document.getElementById('fOperator'); if(!op.value) op.value = me.name;
+  document.getElementById('techLoginBtn').style.display = me.level==='manager' ? 'flex' : 'none';
+  loadFromSheet();
+});
 </script>
 </body>
 </html>
