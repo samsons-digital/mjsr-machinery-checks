@@ -1784,8 +1784,18 @@ function loadFromSheet() {
    INIT
 ════════════════════════════════════════════════ */
 buildMaintenanceTab();
+// View only: the saving parts are hidden here, and the script refuses every save too.
+function viewOnly(hide) {
+  const s = document.createElement('style'); s.textContent = hide + '{display:none!important}'; document.head.appendChild(s);
+  const d = document.createElement('div'); d.id = 'view-note'; d.textContent = 'You can see everything here. To change something, please ask Ghazan.';
+  d.style.cssText = 'padding:9px 14px;font:14px system-ui,sans-serif;color:#12263f;background:#e6f4f1;text-align:center'; document.body.prepend(d);
+}
 Staff.ready('mjsr-machinery-checks').then(m=>{
   me = m;
+  if(me.level==='view'){
+    viewOnly(`[onclick^="switchTab('daily'"],#tab-maintenance .log-btn,[onclick="clearLog()"]`);
+    switchTab('dashboard',document.querySelector(`[onclick^="switchTab('dashboard'"]`));
+  }
   const op = document.getElementById('fOperator'); if(!op.value) op.value = me.name;
   document.getElementById('techLoginBtn').style.display = me.level==='manager' ? 'flex' : 'none';
   loadFromSheet();
