@@ -747,6 +747,16 @@
   <div class="page-title">Daily Pre-Use Check</div>
   <div class="page-sub">Complete before every operational shift. Both operators must confirm sign-off.</div>
 
+  <div class="maint-card" id="notUsedCard" style="margin-bottom:20px;">
+    <div class="maint-card-header">No machine used?</div>
+    <div style="padding:14px;">
+      <div class="page-sub" style="margin-bottom:12px;">If neither the Front Loader nor the Tractor works on a day, tap here. No check is needed and the day is not counted.</div>
+      <div id="nuToday"></div>
+      <div id="nuOpen"></div>
+      <div id="nuList"></div>
+    </div>
+  </div>
+
   <div class="machine-selector">
     <div class="machine-card fl" id="card-FL" onclick="selectMachine('FL')">
       <div class="machine-icon">🚜</div>
@@ -1346,6 +1356,56 @@ function selectMachine(m) {
 }
 
 /* ════════════════════════════════════════════════
+   NOT USED DAYS
+════════════════════════════════════════════════ */
+let notUsedInfo = null;
+const nuEl = (tag, text, style) => { const e=document.createElement(tag); if(text) e.textContent=text; if(style) e.style.cssText=style; return e; };
+const nuDate = k => new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+
+function renderNotUsed(info) {
+  notUsedInfo = info || null;
+  const today=document.getElementById('nuToday'), open=document.getElementById('nuOpen'), list=document.getElementById('nuList');
+  [today,open,list].forEach(e=>{ e.textContent=''; });
+  if(!info) { today.appendChild(nuEl('div','Could not load the days. Please open the page again.','font-size:13px;color:var(--danger);')); return; }
+  const inSeason = info.today>=info.seasonFrom && info.today<=info.seasonTo;
+  if(info.todayChecked) today.appendChild(nuEl('div','Today: a check was sent.','font-size:14px;color:var(--ok);font-weight:600;'));
+  else if(info.todayNotUsed) today.appendChild(nuEl('div','Today is saved as not used. If a machine works later, just send the normal check.','font-size:14px;color:var(--ok);font-weight:600;'));
+  else if(inSeason) {
+    const b=nuEl('button','Not used today','width:100%;max-width:320px;min-height:48px;'); b.className='submit-btn'; b.type='button';
+    b.addEventListener('click',()=>saveNotUsed(info.today,b)); today.appendChild(b);
+  }
+  if(info.openDays.length) {
+    open.appendChild(nuEl('div','Days with no entry','font-weight:600;font-size:13px;margin:16px 0 4px;'));
+    info.openDays.slice().reverse().forEach(k=>{
+      const row=nuEl('div','','display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--border);font-size:14px;');
+      row.appendChild(nuEl('span',nuDate(k)));
+      const b=nuEl('button','Not used','min-height:44px;'); b.className='log-btn'; b.type='button';
+      // A past day needs a second tap, because it cannot be undone from here
+      b.addEventListener('click',()=>{ if(b.dataset.sure) saveNotUsed(k,b); else { b.dataset.sure='1'; b.textContent='Tap again to save'; } });
+      row.appendChild(b); open.appendChild(row);
+    });
+  }
+  if(info.notUsed.length) {
+    list.appendChild(nuEl('div','Saved as not used','font-weight:600;font-size:13px;margin:16px 0 4px;'));
+    info.notUsed.forEach(n=>{
+      const row=nuEl('div','','padding:6px 0;border-top:1px solid var(--border);font-size:13px;');
+      row.appendChild(nuEl('div',nuDate(n.day)+', by '+n.by));
+      n.meters.filter(m=>m.rose).forEach(m=>row.appendChild(nuEl('div',
+        'Please check: '+(m.machine==='FL'?'Front Loader':'Tractor')+' meter was '+m.before+' before and '+m.after+' after this day.','color:var(--danger);')));
+      list.appendChild(row);
+    });
+    if(info.notUsed.some(n=>n.meters.some(m=>m.rose))) list.appendChild(nuEl('div','The meter is read before work, so a rise can also come from the last day the machine was used. It does not change the score.','font-size:12px;color:var(--muted);margin-top:6px;'));
+  }
+}
+
+function saveNotUsed(day, btn) {
+  btn.disabled=true; btn.textContent='Saving...';
+  Staff.post(SCRIPT_URL,{type:'NOT_USED',date:day})   // the script saves the signed-in name, and a day only once
+    .then(r=>{ if(r.status!=='ok'||!r.notUsed) throw new Error(r.message||'Not saved. Please try again.'); renderNotUsed(r.notUsed); showToast('Saved: '+nuDate(day)+' not used.','success'); })
+    .catch(e=>{ renderNotUsed(notUsedInfo); showToast(/^(A check|This day|Please|You can|Not saved)/.test(e.message)?e.message:'No connection. Not saved. Please try again.','error'); });
+}
+
+/* ════════════════════════════════════════════════
    SUBMIT DAILY CHECK
 ════════════════════════════════════════════════ */
 async function submitCheck() {
@@ -1391,6 +1451,7 @@ async function submitCheck() {
     issueCount: payload.fail,
   };
   closeCheck();
+  if(notUsedInfo) renderNotUsed({...notUsedInfo, todayChecked:true});
   showToast('✅ Check saved: '+(machineKey==='FL'?'Front Loader':'Tractor')+'.','success');
 }
 
@@ -1680,6 +1741,8 @@ function loadFromSheet() {
     .then(data => {
       if (data.status !== 'ok') throw new Error(data.message || 'Unknown error');
 
+      renderNotUsed(data.notUsed);
+
       // ── 1. Hydrate machine hours ──
       if (data.machineHours) {
         ['FL-01','TB-01'].forEach(key => {
@@ -1777,6 +1840,7 @@ function loadFromSheet() {
     .catch(err => {
       logBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--danger);padding:28px;">⚠ Could not load history: ${esc(err.message)}</td></tr>`;
       console.error('Load error:', err);
+      if(!notUsedInfo) renderNotUsed(null);
     });
 }
 
